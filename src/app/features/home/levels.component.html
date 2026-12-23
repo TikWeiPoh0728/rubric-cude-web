@@ -1,0 +1,40 @@
+<section class="levels" aria-labelledby="levels-title">
+  <span class="rule" aria-hidden="true"></span>
+  <header class="head">
+    <h2 id="levels-title" class="title"><span class="title-mask"><span class="title-inner">What's your level?</span></span></h2>
+    <p class="sub">Pick one, and we'll guide you down the right path.</p>
+  </header>
+
+  <ul class="grid">
+    @for (level of levels; track level.name) {
+      <li class="card-wrap">
+        <article class="card" [attr.data-rank]="level.rank">
+          @if (level.rank > 1) {
+            <!-- Light and shade layers for the flicker (Intermediate) and the failing lamp (Pro). -->
+            <span class="fx-glow" aria-hidden="true"></span>
+            <span class="fx-dark" aria-hidden="true"></span>
+          }
+          <div class="top">
+            <span class="meter" aria-hidden="true">
+              @for (i of meter; track i) {
+                <span class="bar" [class.is-on]="i <= level.rank"></span>
+              }
+            </span>
+            <span class="tier">Level 0{{ level.rank }}</span>
+          </div>
+          <h3 class="name">{{ level.name }}</h3>
+          <p class="summary">{{ level.summary }}</p>
+          <ul class="features">
+            @for (feature of level.features; track feature) {
+              <li>{{ feature }}</li>
+            }
+          </ul>
+          <a class="btn" [routerLink]="level.route">{{ level.cta }}</a>
+        </article>
+        @if (level.rank === 3) {
+          <canvas class="sparks" aria-hidden="true"></canvas>
+        }
+      </li>
+    }
+  </ul>
+</section>

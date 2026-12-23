@@ -1,6 +1,8 @@
 import { Component, isDevMode } from '@angular/core';
-import { CubeEditorComponent } from './features/cube-editor/cube-editor.component';
+import { RouterOutlet } from '@angular/router';
 import { ScanDebugComponent } from './features/scan-debug/scan-debug.component';
+import { FooterComponent } from './shared/footer/footer.component';
+import { HeaderComponent } from './shared/header/header.component';
 
 /**
  * `/dev/scan` (development builds only) shows the scanner tuning page instead of the
@@ -9,7 +11,7 @@ import { ScanDebugComponent } from './features/scan-debug/scan-debug.component';
  */
 @Component({
   selector: 'app-root',
-  imports: [CubeEditorComponent, ScanDebugComponent],
+  imports: [RouterOutlet, ScanDebugComponent, HeaderComponent, FooterComponent],
   templateUrl: './app.html',
 })
 export class App {

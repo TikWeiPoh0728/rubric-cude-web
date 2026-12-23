@@ -1,0 +1,124 @@
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.2rem, 3vw, 2.6rem);
+  height: var(--header-h);
+  padding-inline: clamp(1.5rem, 5vw, 5rem);
+  // The same purple as the footer, so the two frame the page (docs/themes.md §12, §16).
+  background: color-mix(in srgb, var(--c-main-1) 65%, var(--c-main-2));
+  border-bottom: 1px solid var(--c-line);
+  color: var(--c-ink);
+  font-family: var(--font-body);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+  color: var(--c-ink);
+  text-decoration: none;
+}
+
+nav {
+  margin-left: auto;
+}
+
+.logo {
+  display: block;
+  height: calc(var(--header-h) - 1.4rem);
+  width: auto;
+}
+
+ul {
+  display: flex;
+  gap: clamp(1.2rem, 3vw, 2.6rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Small uppercase label with tracking, plus a schedule number (docs/themes.md §10).
+li a {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.55em;
+  padding: 0.5rem 0;
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--c-muted);
+  transition: color 0.2s var(--ease-precise);
+
+  .num {
+    font-size: 0.72em;
+    color: color-mix(in srgb, var(--c-muted) 60%, transparent);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.15rem;
+    height: 1px;
+    background: var(--c-ink);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.22s var(--ease-precise);
+  }
+
+  &:hover {
+    color: var(--c-ink);
+  }
+  // The page you are on: yellow text and underline (docs/themes.md §12).
+  &.is-active {
+    color: var(--cube-yellow);
+
+    .num { color: color-mix(in srgb, var(--cube-yellow) 70%, transparent); }
+    &::after { background: var(--cube-yellow); }
+  }
+  &:hover::after,
+  &.is-active::after {
+    transform: scaleX(1);
+  }
+  &:focus-visible {
+    outline: 1px solid var(--c-accent);
+    outline-offset: 4px;
+  }
+}
+
+@media (max-width: 640px) {
+  .bar { gap: 0.8rem; padding-inline: 1rem; }
+  .brand { font-size: 1rem; gap: 0.45rem; }
+  ul { gap: 1rem; }
+  li a { font-size: 0.75rem; letter-spacing: 0.06em; }
+  .num { display: none; }
+}
+
+// On the narrowest phones the logo stands alone, so all four links still fit.
+@media (max-width: 480px) {
+  .word { display: none; }
+}
+
+// Phones: everything sits closer, so the links and the language button fit down to 320px.
+@media (max-width: 440px) {
+  .bar { gap: 0.5rem; padding-inline: 0.6rem; }
+  .logo { height: 2rem; }
+  ul { gap: 0.55rem; }
+  li a { font-size: 0.68rem; letter-spacing: 0.02em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  li a, li a::after { transition: none; }
+}

@@ -1,0 +1,267 @@
+:host {
+  display: block;
+  position: relative;
+  z-index: 1; // above the grain overlay of the Home host
+  color: var(--c-ink);
+  font-family: var(--font-body);
+}
+
+.levels {
+  padding: clamp(4rem, 12vh, 8rem) clamp(1.5rem, 5vw, 5rem) clamp(4rem, 12vh, 9rem);
+}
+
+// The seam between the hero and this section; GSAP draws it left to right while scrolling.
+.rule {
+  display: block;
+  height: 1px;
+  margin-bottom: clamp(2.5rem, 7vh, 4.5rem);
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--c-accent), var(--c-line-strong) 40%, transparent);
+}
+
+.head {
+  max-width: 40rem;
+  margin-bottom: clamp(2.5rem, 6vh, 4rem);
+}
+.title {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(2.2rem, 4.4vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+// The title slides up out of a mask, like the hero slogan.
+.title-mask {
+  display: block;
+  overflow: hidden;
+  padding: 0.08em 0 0.14em;
+  margin: -0.08em 0 -0.14em;
+}
+.title-inner { display: block; }
+.sub {
+  margin: 1.2rem 0 0;
+  font-size: clamp(0.95rem, 1.3vw, 1.1rem);
+  color: var(--c-muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.75rem);
+  align-items: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card-wrap { position: relative; display: flex; } // GSAP moves this wrapper; the card inside lifts on hover
+
+// Difficulty rises left to right: more bars, stronger border, deeper fill, bigger glow.
+.card {
+  --heat: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: clamp(1.4rem, 2.2vw, 2rem);
+  border: 1px solid var(--c-line);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--c-main-2) 22%, var(--c-main-1));
+  transition:
+    transform 0.25s var(--ease-precise),
+    box-shadow 0.25s var(--ease-precise),
+    border-color 0.25s var(--ease-precise);
+
+  &[data-rank='2'] {
+    --heat: 2;
+    border-color: color-mix(in srgb, var(--c-accent) 38%, transparent);
+    background: color-mix(in srgb, var(--c-main-3) 38%, var(--c-main-1));
+    box-shadow: 0 0 28px rgb(114 4 85 / 0.35);
+  }
+
+  &[data-rank='3'] {
+    --heat: 3;
+    border-color: transparent;
+    // Gradient border: fill on the padding box, gradient on the border box.
+    background:
+      linear-gradient(color-mix(in srgb, var(--c-main-4) 52%, var(--c-main-1)), color-mix(in srgb, var(--c-main-3) 62%, var(--c-main-1))) padding-box,
+      linear-gradient(135deg, var(--c-accent), var(--c-main-4) 45%, var(--c-accent)) border-box;
+    box-shadow: 0 0 56px rgb(145 10 103 / 0.55), inset 0 0 40px rgb(240 138 200 / 0.12);
+
+    // Fine diagonal hatching along the top: a quiet "racing" texture, not a glow.
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 7rem;
+      border-radius: calc(1rem - 1px) calc(1rem - 1px) 0 0; // the card itself no longer clips
+      pointer-events: none;
+      background: repeating-linear-gradient(135deg, rgb(243 236 247 / 0.07) 0 1px, transparent 1px 9px);
+      mask-image: linear-gradient(#000, transparent);
+    }
+  }
+}
+
+// Light and shade layers over the card (opacity set by GSAP; invisible without motion). They sit in the
+// card so the card's hover lift moves them with it. Outer glow is allowed: the card does not clip.
+.fx-glow, .fx-dark {
+  position: absolute;
+  inset: -1px;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+}
+.fx-glow {
+  border: 1px solid var(--c-accent);
+  box-shadow: 0 0 26px rgb(240 138 200 / 0.55), inset 0 0 26px rgb(240 138 200 / 0.2);
+}
+.card[data-rank='3'] .fx-glow {
+  border-color: color-mix(in srgb, var(--c-accent) 55%, var(--c-ink));
+  box-shadow:
+    0 0 44px rgb(240 138 200 / 0.85),
+    0 0 96px rgb(145 10 103 / 0.65),
+    inset 0 0 52px rgb(240 138 200 / 0.38);
+}
+.fx-dark { background: var(--c-main-1); }
+
+// Sparks fly out of the Pro card's edge: a canvas around it (SPARK_PAD in the component = 60px).
+.sparks {
+  position: absolute;
+  inset: -60px;
+  width: calc(100% + 120px);
+  height: calc(100% + 120px);
+  z-index: 3;
+  pointer-events: none;
+}
+
+// While a card arrives its colors come back slowly: --tone goes 0 -> 1 (set by GSAP), then the class is removed.
+.card.is-emerging {
+  filter: grayscale(calc(1 - var(--tone, 1))) brightness(calc(0.5 + 0.5 * var(--tone, 1)));
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.6rem;
+}
+.meter { display: flex; gap: 0.3rem; }
+.bar {
+  width: 1.4rem;
+  height: 0.3rem;
+  border-radius: 1px;
+  background: var(--c-line-strong);
+
+  &.is-on { background: var(--c-ink); }
+}
+.tier {
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+
+.name {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(1.6rem, 2.4vw, 2.2rem);
+  letter-spacing: -0.01em;
+}
+.summary {
+  margin: 0.6rem 0 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--c-muted);
+  min-height: 3em; // two lines, so the feature lists line up across the row
+}
+.card[data-rank='3'] .summary, .card[data-rank='3'] .tier { color: var(--c-ink); }
+
+.features {
+  display: grid;
+  gap: 0.7rem;
+  margin: 1.8rem 0 2rem;
+  padding: 1.4rem 0 0;
+  border-top: 1px solid var(--c-line);
+  list-style: none;
+  font-size: 0.95rem;
+  line-height: 1.45;
+
+  li {
+    position: relative;
+    padding-left: 1.2rem;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.55em;
+      width: 0.5rem;
+      height: 1px;
+      background: var(--c-accent);
+    }
+  }
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 3rem;
+  margin-top: auto;
+  border: 1px solid var(--c-line-strong);
+  border-radius: 0.6rem;
+  color: var(--c-ink);
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition:
+    background-color 0.2s var(--ease-precise),
+    border-color 0.2s var(--ease-precise),
+    transform 0.2s var(--ease-precise);
+
+  &:hover { border-color: var(--c-ink); }
+  &:active { transform: scale(0.97); }
+  &:focus-visible { outline: 1px solid var(--c-accent); outline-offset: 4px; }
+}
+.card[data-rank='3'] .btn {
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+  color: var(--c-main-1);
+
+  &:hover { background: color-mix(in srgb, var(--c-accent) 80%, var(--c-ink)); }
+}
+
+@media (hover: hover) {
+  .card:hover {
+    transform: translateY(-8px);
+    border-color: var(--c-line-strong);
+  }
+  .card[data-rank='2']:hover {
+    border-color: var(--c-accent);
+    box-shadow: 0 14px 44px rgb(114 4 85 / 0.55);
+  }
+  .card[data-rank='3']:hover {
+    border-color: transparent;
+    box-shadow: 0 18px 70px rgb(145 10 103 / 0.75), inset 0 0 40px rgb(240 138 200 / 0.16);
+  }
+}
+
+// Start states of the entrance animation. They live here, not only in GSAP, so that nothing is ever
+// painted in its final state before the animation takes over. GSAP clears its inline styles on
+// revert, which puts these back. Under reduced motion none of this applies and everything is visible.
+@media (prefers-reduced-motion: no-preference) {
+  // Hidden with opacity, never with a transform: GSAP would read a CSS transform as pixels and keep it.
+  .card-wrap, .sub, .title-inner, .rule { opacity: 0; }
+}
+
+// Reduced motion: no lift, no transitions.
+@media (prefers-reduced-motion: reduce) {
+  .card, .btn { transition: none; }
+  .card:hover { transform: none; }
+}
+
+@media (max-width: 860px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .summary { min-height: 0; }
+}

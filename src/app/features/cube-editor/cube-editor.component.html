@@ -1,26 +1,37 @@
-<header>
-  <h1>VeryCube</h1>
-  <p>very cube, very cute</p>
-</header>
-
-<main>
-  <section class="panel cube">
-    <app-cube-3d />
-
-    <div class="action-slot">
-      @if (session.canEdit()) {
-        <app-ui-element class="action" label="Edit" (click)="session.edit()" />
-      } @else if (session.canSave()) {
-        <app-ui-element class="action" label="Save" (click)="session.save()" />
+<div class="page">
+  <header class="head">
+    <p class="eyebrow">Paint your cube. Pick a method. Follow the steps.</p>
+    <div class="title-row">
+      <h1 class="title">Solution</h1>
+      @if (session.isEditing()) {
+        <app-ui-element class="scan" label="Scan Cube" icon="camera" color="neutral" variant="outline" (click)="scanning.set(true)" />
       }
     </div>
-  </section>
+  </header>
 
-  <app-information />
-</main>
+  <main>
+    <section class="panel cube">
+      <app-cube-3d />
 
-@if (session.isSolved()) {
-  <app-progress />
+      <div class="action-slot">
+        @if (session.canEdit()) {
+          <app-ui-element class="action" label="Edit" color="neutral" variant="outline" (click)="session.edit()" />
+        } @else if (session.canSave()) {
+          <app-ui-element class="action" label="Save" (click)="session.save()" />
+        }
+      </div>
+    </section>
+
+    <app-information />
+  </main>
+
+  @if (session.isSolved()) {
+    <app-progress />
+  }
+</div>
+
+@if (scanning()) {
+  <app-scan-dialog (closed)="scanning.set(false)" />
 }
 
 <app-solve-dialog />

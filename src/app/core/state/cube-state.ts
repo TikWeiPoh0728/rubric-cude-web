@@ -104,6 +104,14 @@ export class CubeState {
     this.lockedSignal.set(false);
   }
 
+  /** Replace all 54 stickers at once (a scanned cube). Ignored while locked. */
+  load(facelets: Facelets): void {
+    if (this.locked()) return;
+    this.facelets.set([...facelets]);
+    this.hovered.set(null);
+    this.selected.set(null);
+  }
+
   /** Back to an empty cube (centers only). Keeps the picked palette color. */
   reset(): void {
     if (this.locked()) return;

@@ -13,8 +13,8 @@ export type UiShape = 'rounded' | 'pill';
  * (the text) that can change, and the same font everywhere. Give it `iconOnly` and it
  * becomes an icon button.
  *
- *   <app-ui-element label="Play" icon="play" color="green" (click)="play()" />
- *   <app-ui-element kind="label" label="F2L" color="green" variant="soft" size="xs" />
+ *   <app-ui-element label="Play" icon="play" color="accent" (click)="play()" />
+ *   <app-ui-element kind="label" label="F2L" color="accent" variant="soft" size="xs" />
  *   <app-ui-element label="Stop" icon="stop" [iconOnly]="true" />        icon button, "Stop" is its name
  *
  * A button is a real <button>, so it is focusable and works with the keyboard; use a normal
@@ -41,10 +41,13 @@ export class UiElementComponent {
   readonly icon = input<UiIconName | null>(null);
   readonly iconPosition = input<'start' | 'end'>('start');
 
+  /** A small picture before the text (a flag), by URL. Decorative: the label says what it is. */
+  readonly image = input<string | null>(null);
+
   /** Show only the icon. The label is then the accessible name, so it must still be set. */
   readonly iconOnly = input(false);
 
-  readonly color = input<UiColor>('navy');
+  readonly color = input<UiColor>('accent');
   readonly variant = input<UiVariant>('solid');
   readonly size = input<UiSize>('md');
   readonly shape = input<UiShape>('rounded');
@@ -66,6 +69,9 @@ export class UiElementComponent {
   /** The accessible name, when it should differ from the visible text. */
   readonly ariaLabel = input<string | null>(null);
 
+  /** For a button that opens a panel: whether it is open. */
+  readonly ariaExpanded = input<boolean | null>(null);
+
   /** A hint shown on hover. */
   readonly tooltip = input<string | null>(null);
 
@@ -81,6 +87,7 @@ export class UiElementComponent {
       `ui--${this.size()}`,
       `ui--${this.shape()}`,
       this.iconOnly() ? 'ui--icon-only' : '',
+      this.image() ? 'ui--image' : '',
       this.selected() ? 'ui--selected' : '',
     ].filter(Boolean).join(' '),
   );

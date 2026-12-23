@@ -1,0 +1,39 @@
+<section class="how" aria-labelledby="how-title">
+  <div class="text">
+    <h2 id="how-title" class="title">How it works</h2>
+
+    <div class="steps-wrap">
+      <span class="rail" aria-hidden="true"><span class="rail-fill"></span></span>
+      <ol class="steps">
+        @for (step of steps; track step.n) {
+          <li class="step">
+            <span class="step-no">0{{ step.n }}</span>
+            <h3 class="step-title">{{ step.title }}</h3>
+            <p class="step-body">{{ step.body }}</p>
+            @if (step.methods) {
+              <ul class="methods">
+                @for (method of step.methods; track method.name) {
+                  <li class="method">
+                    <span class="method-name">{{ method.name }}</span>
+                    <span class="method-note">{{ method.note }}</span>
+                  </li>
+                }
+              </ul>
+            }
+            <!-- A still picture of the cube, drawn once on small screens and with reduced motion. -->
+            <img class="step-img" alt="" width="320" height="320" />
+          </li>
+        }
+      </ol>
+    </div>
+  </div>
+
+  <div class="stage" aria-hidden="true">
+    <canvas></canvas>
+    <p class="readout">
+      <span class="readout-label">Move</span>
+      <span class="readout-count">00/17</span>
+      <span class="readout-move">-</span>
+    </p>
+  </div>
+</section>

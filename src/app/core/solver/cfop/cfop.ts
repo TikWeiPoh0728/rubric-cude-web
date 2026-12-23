@@ -6,8 +6,9 @@ import { piecesSolved, solveOll, solvePll } from './last-layer';
 import { applyMoveNames, piecesFromFacelets } from './piece-cube';
 
 /**
- * Solve a cube the CFOP way, in four stages from a fixed orientation (white cross on the
- * bottom, yellow on top; the cube is never turned over):
+ * Solve a cube the CFOP way, in four stages from a fixed orientation (the cross on the
+ * D face at the bottom, U on top; the cube is never turned over; colors per face are in
+ * shared/colors.ts):
  *
  *   Cross  the four bottom edges, solved optimally (at most 8 moves)
  *   F2L    the four corner-edge pairs, with the moves a person uses to extract and insert a pair

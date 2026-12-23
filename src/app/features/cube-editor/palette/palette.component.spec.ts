@@ -40,13 +40,13 @@ describe('PaletteComponent', () => {
     expect(swatches()[0].classList).not.toContain('active');
   });
 
-  it('greys out the colors that do not fit the sticker being pointed at, and says so', async () => {
+  it('greys out the colors that do not fit the sticker being pointed at, with the same hint', async () => {
     state.setActiveColor('U');
     state.clickSticker(8); // paint the URF corner's top sticker yellow
     state.setHovered(9); // the right-hand sticker of the same corner cannot be yellow or white
     await settle();
     expect(unavailable()).toEqual(['Yellow', 'White']);
-    expect(hint()).toContain("don't fit the sticker you're pointing at");
+    expect(hint()).toBe('Pick a color, then click stickers to paint them.');
   });
 
   it('a greyed color can still be picked: it is only a hint', async () => {
@@ -73,13 +73,13 @@ describe('PaletteComponent', () => {
     expect(hint()).toBe('Pick a color, then click stickers to paint them.');
   });
 
-  it('explains greying for a selected empty sticker when nothing is hovered', async () => {
+  it('greys for a selected empty sticker when nothing is hovered, with the same hint', async () => {
     state.setActiveColor('U');
     state.clickSticker(8);
     state.setActiveColor(null);
     state.clickSticker(9); // selected, still empty
     await settle();
-    expect(hint()).toContain('selected empty sticker');
+    expect(hint()).toBe('Pick a color, then click stickers to paint them.');
     expect(unavailable()).toEqual(['Yellow', 'White']);
   });
 });

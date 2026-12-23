@@ -1,0 +1,190 @@
+// Two layouts (docs/themes.md §14e), chosen by the same media queries the component uses for its JS:
+//   pinned: wide screen, motion allowed. Steps on the left switch while the section is pinned,
+//           the cube on the right follows the scroll.
+//   flow:   phones and reduced motion. No pin; the steps are stacked, each with a still picture.
+// The flow layout is the base; the pinned layout overrides it.
+$pinned: '(min-width: 861px) and (prefers-reduced-motion: no-preference)';
+
+:host {
+  display: block;
+  position: relative;
+  z-index: 1; // above the page-wide background layers and the grain
+  color: var(--c-ink);
+  font-family: var(--font-body);
+}
+
+.how {
+  padding: clamp(4rem, 12vh, 8rem) clamp(1.5rem, 5vw, 5rem);
+}
+
+.title {
+  margin: 0 0 clamp(2rem, 5vh, 3.5rem);
+  font-weight: 400;
+  font-size: clamp(2.2rem, 4.4vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+// ---- Steps (flow layout) ---------------------------------------------------------------------
+.steps {
+  display: grid;
+  gap: clamp(2.5rem, 8vh, 4rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  gap: 0.9rem;
+  justify-items: start;
+}
+.step-no {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  color: var(--c-muted);
+
+  &::before {
+    content: '';
+    width: 2rem;
+    height: 1px;
+    background: var(--c-line-strong);
+  }
+}
+.step-title {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(1.7rem, 3vw, 2.6rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.step-body {
+  margin: 0;
+  max-width: 30rem;
+  font-size: clamp(0.95rem, 1.3vw, 1.1rem);
+  line-height: 1.5;
+  color: var(--c-muted);
+}
+
+// The two methods of step 2. GSAP sets --on (0..1) as each one is "chosen".
+.methods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.method {
+  --on: 0;
+  display: grid;
+  gap: 0.2rem;
+  min-width: 9.5rem;
+  padding: 0.8rem 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--c-accent) calc(var(--on) * 100%), var(--c-line-strong));
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, var(--c-accent) calc(var(--on) * 14%), transparent);
+}
+.method-name {
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+}
+.method-note {
+  font-size: 0.85rem;
+  color: var(--c-muted);
+}
+
+.step-img {
+  display: block;
+  width: min(100%, 20rem);
+  height: auto;
+  aspect-ratio: 1;
+  margin-top: 0.8rem;
+
+  &:not([src]) { display: none; }
+}
+
+.rail, .stage { display: none; }
+
+// ---- Pinned layout -------------------------------------------------------------------------
+@media #{$pinned} {
+  .how {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: clamp(1rem, 4vw, 4rem);
+    min-height: calc(100dvh - var(--header-h));
+    box-sizing: border-box;
+    padding-block: clamp(1.5rem, 4vh, 3rem);
+  }
+
+  .steps-wrap {
+    position: relative;
+    padding-left: clamp(1.4rem, 2.4vw, 2.2rem);
+  }
+  .steps {
+    gap: 0;
+  }
+  // All three steps sit in the same place; GSAP cross-fades them while the page scrolls.
+  .step {
+    grid-area: 1 / 1;
+    align-content: start;
+  }
+  .step:not(:first-child) { opacity: 0; }
+  .step-img { display: none; }
+
+  // The thin line beside the steps fills as the pinned scroll goes on.
+  .rail {
+    display: block;
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 1px;
+    background: var(--c-line);
+  }
+  .rail-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--c-accent);
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+
+  .stage {
+    position: relative;
+    display: block;
+    height: min(76dvh, 52vw);
+    min-height: 20rem;
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+  }
+
+  // Which move the cube is on: a plain readout, in a quiet style.
+  .readout {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    margin: 0;
+    font-size: 0.85rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--c-muted);
+  }
+  .readout-move {
+    min-width: 2.2ch;
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--c-ink);
+  }
+}

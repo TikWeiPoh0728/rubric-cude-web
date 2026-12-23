@@ -3,47 +3,66 @@
 :host { display: block; position: relative; min-width: 0; }
 .panel {
   position: absolute; inset: 0; display: flex; flex-direction: column;
-  background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid var(--c-line);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--c-main-2) 22%, var(--c-main-1));
 }
-.body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.body {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto;
+  scrollbar-width: thin; scrollbar-color: var(--c-line-strong) transparent;
+  padding-right: 0.25rem;
+}
 // Pinned to the bottom. Its buttons stack: Back / Next on one row, Finish underneath.
-.footer { flex: none; margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.footer { flex: none; margin-top: 1rem; display: flex; flex-direction: column; gap: 0.6rem; }
 
-h2 { margin: 16px 0 8px; font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: #475569; }
+// Small uppercase labels with tracking (docs/themes.md §10.2).
+h2 {
+  margin: 1.5rem 0 0.7rem; font-weight: 400; font-size: 0.8rem;
+  text-transform: uppercase; letter-spacing: 0.08em; color: var(--c-muted);
+}
 h2:first-child { margin-top: 0; }
-.row { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
-.count { color: #64748b; font-size: 13px; }
-.ok { color: #15803d; margin: 0; }
-.errors { margin: 0; padding-left: 20px; color: #b91c1c; }
+.row { display: flex; align-items: center; gap: 1rem; margin-top: 1.2rem; }
+.count { color: var(--c-muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 
-.solution-title { font-size: 22px; text-transform: none; letter-spacing: 0; color: #0f172a; margin: 0 0 16px; }
-.methods { display: flex; flex-wrap: wrap; gap: 10px; }
+// Status is never color alone: each line carries an icon and words.
+.ok, .errors li { display: flex; align-items: flex-start; gap: 0.6rem; margin: 0; line-height: 1.4; font-size: 0.9rem; }
+.ok { color: var(--c-muted); }
+.errors { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; color: var(--c-ink); }
+.mark {
+  flex: none; width: 1.1em; height: 1.1em; margin-top: 0.1em;
+  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
 
-.total { margin: 20px 0 10px; color: #475569; }
-.total strong { color: #0f172a; font-size: 18px; }
-.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.solution-title { margin-bottom: 0.9rem; }
+.methods { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 
-/* Each stage has its own color, set inline from shared/stage-colors.ts; a list without stages uses these defaults. */
+.total { margin: 1.5rem 0 0.9rem; color: var(--c-muted); font-size: 0.9rem; }
+.total strong { font-weight: 400; color: var(--c-ink); font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+/* Each stage uses the accent (set inline from shared/stage-colors.ts); a list without stages uses these defaults. */
 .stage {
-  --stage: #4f46e5; --stage-dark: #312e81; --stage-soft: #e0e7ff; --stage-soft-text: #3730a3;
+  --stage: var(--c-accent);
 }
 
-.stage + .stage { margin-top: 14px; }
+.stage + .stage { margin-top: 1.1rem; }
 .stage-title {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
-  margin: 0 0 8px; padding-bottom: 4px; border-bottom: 2px solid var(--stage-soft);
-  font-size: 15px; color: #475569;
+  display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+  margin: 0 0 0.6rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--c-line);
+  font-weight: 400; font-size: 0.9rem; color: var(--c-muted);
 }
-.stage-name { font-weight: 800; color: var(--stage); letter-spacing: .02em; }
-.stage-count { font-size: 13px; font-variant-numeric: tabular-nums; }
+.stage-name { color: var(--c-ink); letter-spacing: 0.04em; }
+.stage-count { font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+// The stage you are in: its rule and its name light up.
 .stage.active .stage-title { border-bottom-color: var(--stage); }
+.stage.active .stage-name { color: var(--stage); }
 
 // The chips are labels from the shared UI; this only gives short moves a common width.
-.chip { min-width: 42px; }
+.chip { min-width: 2.6rem; }
 .steps > li { display: flex; }
 
-
-.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
 
 /* One column: no neighbour to match, so the panel takes the height of its content. */
-@media (max-width: 800px) { .panel { position: static; } }
+@media (max-width: 860px) { .panel { position: static; } }

@@ -1,0 +1,167 @@
+// Site footer (docs/themes.md §16). Flat, a step lighter and warmer than the page: --c-main-1 mixed with --c-main-2.
+:host {
+  display: block;
+  position: relative;
+  z-index: 1; // above the home page's fixed background layers
+  background: color-mix(in srgb, var(--c-main-1) 65%, var(--c-main-2));
+  color: var(--c-ink);
+  font-family: var(--font-body);
+}
+
+.footer {
+  --pad-x: clamp(1.5rem, 5vw, 5rem);
+  overflow: hidden;
+  border-top: 1px solid var(--c-line);
+  padding: clamp(2.5rem, 7vh, 4.5rem) var(--pad-x) 0;
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4rem);
+}
+
+.col {
+  display: grid;
+  align-content: start;
+  gap: 0.7rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  justify-self: start;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+  color: var(--c-ink);
+  text-decoration: none;
+}
+.logo {
+  display: block;
+  height: 2.6rem;
+  width: auto;
+}
+.tagline {
+  margin: 0;
+  max-width: 20rem;
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--c-muted);
+}
+
+// Column titles: small uppercase with tracking, like the header labels (§10.2).
+.heading {
+  margin: 0 0 0.3rem;
+  font-weight: 400;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+.line {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.muted { color: var(--c-muted); }
+
+.icons {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0.2rem 0 0.4rem;
+  padding: 0;
+  list-style: none;
+}
+.icon-link {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--c-line-strong);
+  border-radius: 0.6rem;
+  color: var(--c-muted);
+  transition:
+    color 0.2s var(--ease-precise),
+    border-color 0.2s var(--ease-precise);
+
+  &:hover { color: var(--c-ink); border-color: var(--c-ink); }
+}
+
+.text-link {
+  color: var(--c-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--c-line-strong);
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color 0.2s var(--ease-precise);
+
+  &:hover { text-decoration-color: var(--c-ink); }
+}
+
+.icon-link:focus-visible,
+.text-link:focus-visible,
+.brand:focus-visible {
+  outline: 1px solid var(--c-accent);
+  outline-offset: 4px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.bottom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(5rem, 12vh, 7rem);
+  margin-top: clamp(2rem, 5vh, 3rem);
+  border-top: 1px solid var(--c-line);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--c-muted);
+
+  p { margin: 0; }
+}
+
+// The big wordmark, very quiet, cut off a little at the bottom edge.
+.mark {
+  display: block;
+  // Runs under the page padding, edge to edge.
+  width: calc(100% + 2 * var(--pad-x));
+  margin-inline: calc(-1 * var(--pad-x));
+  height: auto;
+  aspect-ratio: 1000 / 150;
+  margin-top: clamp(1rem, 3vh, 2rem);
+  margin-bottom: -0.6vw;
+  pointer-events: none;
+  user-select: none;
+
+  text {
+    fill: color-mix(in srgb, var(--c-ink) 6%, transparent);
+    font-family: var(--font-body);
+    font-size: 150px;
+  }
+}
+
+// Subtle fade-in, only when the browser allows motion (the host gets .is-armed from the component).
+@media (prefers-reduced-motion: no-preference) {
+  :host(.is-armed) .footer {
+    opacity: 0;
+    transition: opacity 0.9s var(--ease-enter);
+  }
+  :host(.is-armed.is-shown) .footer { opacity: 1; }
+}
+
+@media (max-width: 860px) {
+  .cols { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-link, .text-link { transition: none; }
+}

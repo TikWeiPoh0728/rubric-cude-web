@@ -3,6 +3,7 @@ import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { applyMoves, parseAlgorithm } from '../../core/cube/cube-moves';
 import { solvedCube } from '../../core/cube/cube-validator';
+import { ScanService } from '../../core/scan/scan.service';
 import { CubeSolver } from '../../core/solver/cube-solver';
 import { CubeState } from '../../core/state/cube-state';
 import { SessionState } from '../../core/state/session-state';
@@ -23,11 +24,17 @@ describe('CubeEditorComponent', () => {
 
   const q = (selector: string) => root.querySelector<HTMLElement>(selector);
   const slotButton = () => q('.action-slot button') as HTMLButtonElement | null;
+  const scanButton = () => q('.head .scan button') as HTMLButtonElement | null;
   const settle = () => fixture.whenStable();
 
   beforeEach(async () => {
     solver = new FakeSolver();
-    TestBed.configureTestingModule({ providers: [{ provide: CubeSolver, useValue: solver }] });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: CubeSolver, useValue: solver },
+        { provide: ScanService, useValue: { ready: () => new Promise<void>(() => {}) } },
+      ],
+    });
     TestBed.overrideComponent(CubeEditorComponent, {
       remove: { imports: [Cube3dComponent] },
       add: { imports: [Stub3dComponent] },
@@ -40,7 +47,7 @@ describe('CubeEditorComponent', () => {
   });
 
   it('shows the title, the 3D view, the right-hand panel and no progress panel', () => {
-    expect(q('h1')!.textContent).toBe('VeryCube');
+    expect(q('h1')!.textContent).toBe('Solution');
     expect(q('.stub-3d')).not.toBeNull();
     expect(q('app-information')).not.toBeNull();
     expect(q('app-progress')).toBeNull();
@@ -49,6 +56,27 @@ describe('CubeEditorComponent', () => {
   it('offers no Save or Edit for an unfinished cube, but keeps the slot so the layout does not jump', () => {
     expect(q('.action-slot')).not.toBeNull();
     expect(slotButton()).toBeNull();
+  });
+
+  it('offers Scan Cube while editing, and takes it away once the cube is saved', async () => {
+    expect(scanButton()!.textContent!.trim()).toBe('Scan Cube');
+
+    cube.facelets.set(solvedCube());
+    await settle();
+    slotButton()!.click(); // Save
+    await settle();
+    expect(scanButton()).toBeNull();
+  });
+
+  it('opens the scan window from Scan Cube, and closes it on Cancel', async () => {
+    expect(q('app-scan-dialog')).toBeNull();
+    scanButton()!.click();
+    await settle();
+    expect(q('app-scan-dialog [role=dialog]')).not.toBeNull();
+
+    q('app-scan-dialog .cancel button')!.click();
+    await settle();
+    expect(q('app-scan-dialog')).toBeNull();
   });
 
   it('offers Save as soon as the cube is complete and correct', async () => {

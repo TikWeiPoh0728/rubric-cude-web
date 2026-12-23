@@ -6,7 +6,8 @@
       size="sm"
       [label]="playback.playing() ? 'Stop' : 'Play'"
       [icon]="playback.playing() ? 'stop' : 'play'"
-      [color]="playback.playing() ? 'red' : 'green'"
+      [color]="playback.playing() ? 'neutral' : 'accent'"
+      [variant]="playback.playing() ? 'outline' : 'solid'"
       [disabled]="playback.total() === 0"
       (click)="playback.toggle()"
     />

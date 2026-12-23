@@ -1,0 +1,6 @@
+[
+  { "code": "en", "name": "English", "flag": "flags/gb.svg" },
+  { "code": "zh-CN", "name": "简体中文", "flag": "flags/cn.svg" },
+  { "code": "ms", "name": "Bahasa Melayu", "flag": "flags/my.svg" },
+  { "code": "ja", "name": "日本語", "flag": "flags/jp.svg" }
+]

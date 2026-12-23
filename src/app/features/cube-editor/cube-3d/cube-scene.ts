@@ -35,7 +35,12 @@ const CLICK_SLOP_PX = 4;
 const TWEEN_MS = 650;
 
 const ERROR_COLOR = '#ff2d2d';
-const SELECTED_COLOR = '#38bdf8';
+/** The ring around the selected sticker is the theme accent (docs/themes.md §17); this is only the fallback. */
+const SELECTED_FALLBACK = '#f08ac8';
+
+function accentColor(): string {
+  return getComputedStyle(document.documentElement).getPropertyValue('--c-accent').trim() || SELECTED_FALLBACK;
+}
 
 /** Camera angles (three.js Spherical: theta around y from +z toward +x, phi from +y) per view button. */
 const VIEW_ANGLES: Record<Face, { theta: number; phi: number }> = {
@@ -107,6 +112,7 @@ export class CubeScene {
   private downY = 0;
   private downValid = false;
   private disposed = false;
+  private readonly selectedColor = accentColor();
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -293,7 +299,7 @@ export class CubeScene {
       const isError = v.errors.has(i);
       const isSelected = v.selected === i;
       overlay.visible = isError || isSelected;
-      overlay.material.color.set(isError ? ERROR_COLOR : SELECTED_COLOR);
+      overlay.material.color.set(isError ? ERROR_COLOR : this.selectedColor);
     }
   }
 

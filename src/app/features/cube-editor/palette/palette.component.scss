@@ -1,8 +1,11 @@
 :host { display: block; }
-.palette { display: flex; gap: 10px; flex-wrap: wrap; }
+.palette { display: flex; gap: 0.6rem; flex-wrap: wrap; }
 .swatch {
-  width: 44px; height: 44px; border-radius: 10px; border: 3px solid #1e293b; cursor: pointer; padding: 0;
+  width: 2.75rem; height: 2.75rem; border-radius: 0.6rem; border: 2px solid var(--c-main-1); cursor: pointer; padding: 0;
 }
-.swatch.active { outline: 3px solid #38bdf8; outline-offset: 2px; }
+.swatch:hover { border-color: var(--c-line-strong); }
+.swatch:focus-visible { outline: 1px solid var(--c-accent); outline-offset: 4px; }
+// The picked color: a 2px accent ring.
+.swatch.active { outline: 2px solid var(--c-accent); outline-offset: 3px; }
 .swatch.unavailable { background-image: repeating-linear-gradient(45deg, rgba(120,120,120,.55) 0 6px, transparent 6px 12px); opacity: .45; filter: grayscale(1); }
-.hint { margin: 8px 0 0; font-size: 13px; color: #475569; }
+.hint { margin: 0.7rem 0 0; font-size: 0.85rem; line-height: 1.4; color: var(--c-muted); }

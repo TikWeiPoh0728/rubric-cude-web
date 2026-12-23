@@ -138,6 +138,9 @@
             @if (c.note) {
               <small class="muted">{{ c.note }}</small>
             }
+            @if (c.rotation) {
+              <small class="muted">Photo is turned {{ c.rotation * 90 }}°: "expected" shows the label turned to match.</small>
+            }
           } @else {
             <div class="empty">no grid</div>
           }
@@ -165,6 +168,15 @@
           ({{ rep.stickersCorrect }}/{{ rep.stickersClassified }}) · Overall:
           <b>{{ percent(rep.accuracyOverall) }}</b>
         </p>
+        @if (rep.scored.length) {
+          <p>
+            Photo rotation (best match): 0° ×{{ rep.rotations[0] }} · 90° ×{{ rep.rotations[1] }} · 180° ×{{
+              rep.rotations[2]
+            }}
+            · 270° ×{{ rep.rotations[3] }} · taken in kociemba orientation:
+            <b>{{ percent(rep.exactOrientationRate) }}</b>
+          </p>
+        }
         <table class="confusion">
           <caption>Confusion matrix (rows expected, columns predicted)</caption>
           <tr>
@@ -201,9 +213,10 @@
     <section class="card">
       <h2>Labels from a scramble</h2>
       <p class="muted">
-        Scramble a solved cube (yellow U, green F) with these moves, photograph each face in kociemba
-        orientation (U: B at top · D: F at top · R F L B: U at top), and save the photos as
-        <code>{{ labelPrefix() }}-U.jpg</code> … next to the downloaded labels.
+        Scramble a solved cube ({{ schemeHint }}) with these moves, photograph each face in any
+        rotation, and save the photos as <code>{{ labelPrefix() }}-U.jpg</code> … next to the downloaded
+        labels. The previews below are in kociemba orientation (U: B at top · D: F at top · R F L B: U at
+        top); the runner scores each photo in its best of 4 rotations.
       </p>
       <div class="row wide">
         <input

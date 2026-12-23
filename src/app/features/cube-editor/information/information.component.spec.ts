@@ -97,7 +97,7 @@ describe('InformationComponent', () => {
     });
 
     it('swaps the editing tools for the solution choices', () => {
-      expect(text('.solution-title')).toBe('Solution');
+      expect(text('.solution-title')).toBe('Method');
       expect(q('app-net-2d')).toBeNull();
       expect(q('app-palette')).toBeNull();
       expect(methods().map(m => m.textContent!.trim())).toEqual(['Kociemba', 'CFOP', 'LBL']);
@@ -291,11 +291,10 @@ describe('InformationComponent', () => {
       expect(sections()[0].querySelector('.chip')!.classList).toContain('done');
     });
 
-    it('gives each stage its own color', () => {
+    it('draws every stage in the accent, and tells them apart by name', () => {
       const color = (section: HTMLElement) => section.style.getPropertyValue('--stage');
-      const colors = sections().map(color);
-      expect(colors.every(c => c !== '')).toBe(true);
-      expect(new Set(colors).size).toBe(4);
+      expect(sections().map(color).every(c => c !== '')).toBe(true);
+      expect(new Set(sections().map(title)).size).toBe(4);
     });
   });
 

@@ -1,0 +1,260 @@
+:host {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  min-height: calc(100dvh - var(--header-h));
+  background: var(--c-main-1);
+  color: var(--c-ink);
+  font-family: var(--font-body);
+}
+
+// Fine grain over the whole page: keeps the large dark areas from looking flat.
+:host::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.home {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(1rem, 4vw, 4rem);
+  min-height: calc(100dvh - var(--header-h));
+  padding: clamp(1.5rem, 5vw, 5rem);
+}
+
+.glow {
+  position: absolute;
+  right: -6vmin;
+  top: 50%;
+  width: 90vmin;
+  height: 90vmin;
+  transform: translateY(-50%);
+  pointer-events: none;
+  background:
+    radial-gradient(closest-side, rgb(145 10 103 / 0.34), rgb(114 4 85 / 0.14) 55%, transparent),
+    radial-gradient(closest-side at 15% 85%, rgb(60 7 83 / 0.7), transparent 70%);
+}
+
+.copy {
+  position: relative;
+  z-index: 1;
+  // Sits above the vertical middle of the page, with the two buttons below the slogan.
+  margin-bottom: clamp(3rem, 18vh, 11rem);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin-top: clamp(1.8rem, 4vh, 2.6rem);
+  opacity: 0;
+}
+
+// Primary: accent fill, dark text (8.46:1). Ghost: hairline outline. Precise register on hover.
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 3rem;
+  padding-inline: 1.7rem;
+  border: 1px solid transparent;
+  border-radius: 0.6rem;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition:
+    background-color 0.2s var(--ease-precise),
+    border-color 0.2s var(--ease-precise),
+    transform 0.2s var(--ease-precise);
+
+  &:active { transform: scale(0.97); }
+  &:focus-visible { outline: 1px solid var(--c-accent); outline-offset: 4px; }
+}
+.btn-primary {
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+  color: var(--c-main-1);
+
+  &:hover {
+    background: color-mix(in srgb, var(--c-accent) 80%, var(--c-ink));
+    border-color: color-mix(in srgb, var(--c-accent) 80%, var(--c-ink));
+  }
+}
+.btn-ghost {
+  border-color: var(--c-line-strong);
+  color: var(--c-ink);
+
+  &:hover { border-color: var(--c-ink); }
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 0 0 1.6rem;
+  font-size: clamp(0.9rem, 1.2vw, 1.05rem);
+  color: var(--c-muted);
+  opacity: 0;
+
+  &::before {
+    content: '';
+    width: 2rem;
+    height: 1px;
+    background: var(--c-line-strong);
+  }
+}
+
+.slogan {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(2.6rem, 5.6vw, 5.6rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+
+// Each line sits in a mask; the text slides up from below it.
+.line {
+  display: block;
+  overflow: hidden;
+  padding: 0.08em 0 0.14em;
+  margin: -0.08em 0 -0.14em;
+}
+.is-revealed .line {
+  overflow: visible; // lets the neon glow spill out once the reveal is done
+}
+.line-inner {
+  display: block;
+  transform: translateY(110%);
+}
+
+// Highlight neon: docs/themes.md §9. The glow lives on ::after, only its opacity changes.
+.neon {
+  --glow: 0;
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.2em;
+  line-height: 0.9;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--c-ink) calc(var(--glow) * 100%), var(--c-main-3));
+  text-shadow: 0 0 2px rgb(243 236 247 / var(--glow));
+
+  &::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    color: var(--c-accent);
+    opacity: var(--glow);
+    text-shadow:
+      0 0 8px var(--c-accent),
+      0 0 28px rgb(240 138 200 / 0.55),
+      0 0 70px var(--c-main-4);
+  }
+}
+
+.stage {
+  position: relative;
+  z-index: 1;
+  height: min(78dvh, 54vw);
+  min-height: 20rem;
+  // Set from the scene every frame: the glow follows the lit stickers.
+  --tint: 240 138 200;
+  --tint-a: 0;
+  --tint-x: 50%;
+  --tint-y: 50%;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -30%;
+    z-index: -1;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    background: radial-gradient(
+      circle min(46vmin, 34rem) at calc((var(--tint-x) + 30%) / 1.6) calc((var(--tint-y) + 30%) / 1.6),
+      rgb(var(--tint) / var(--tint-a)),
+      transparent
+    );
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    opacity: 0;
+    touch-action: none;
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+}
+
+// Background layers (docs/themes.md §14): soft lights, then falling moves.
+.bokeh {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+}
+
+// A few single moves falling slowly across the whole background (drawn on a canvas).
+.fall {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+}
+
+// Reduced motion: everything is simply there, glow steady.
+.is-static {
+  .eyebrow, .actions { opacity: 1; }
+  .line-inner { transform: none; }
+  .line { overflow: visible; }
+  .neon { --glow: 1; }
+  .stage canvas, .bokeh, .fall { opacity: 1; }
+}
+
+@media (max-width: 860px) {
+  .home {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+  }
+  .copy {
+    margin-bottom: 0;
+  }
+  // The two buttons: centered, one per row, the same width.
+  .actions {
+    flex-direction: column;
+    align-items: center;
+  }
+  .btn {
+    width: min(100%, 18rem);
+  }
+  .stage {
+    height: 62vw;
+    min-height: 16rem;
+  }
+  .glow {
+    right: -20vmin;
+    top: 70%;
+  }
+}

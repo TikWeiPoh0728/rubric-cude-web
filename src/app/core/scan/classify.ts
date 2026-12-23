@@ -16,8 +16,24 @@ export interface StickerClass {
  * @param centerRefs Lab color of each face's center sticker, used as the calibration.
  * @returns one result per sample, same order.
  */
+
+function deltaE(p: Lab, q: Lab): number {
+  return Math.hypot(p.L - q.L, p.a - q.a, p.b - q.b);
+}
+
 export function classify(samples: Nine<Lab>, centerRefs: Record<Face, Lab>): StickerClass[] {
-  void samples;
-  void centerRefs;
-  throw new Error('not implemented');
+  const faces = Object.keys(centerRefs) as Face[];
+
+  return samples.map(sample => {
+    const ranked = faces
+      .map(face =>({ face, dist: deltaE(sample, centerRefs[face]) }))
+      .sort((x,y) => x.dist - y.dist);
+
+      const best = ranked[0];
+      const second = ranked[1];
+
+      const confidence = second.dist === 0 ? 0 : 1 - best.dist / second.dist;
+
+      return { face: best.face, confidence };
+  })
 }

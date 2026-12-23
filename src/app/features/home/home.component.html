@@ -1,0 +1,26 @@
+<!-- Page-wide background layers: fixed to the viewport, so they sit behind every section however tall the page gets. -->
+<canvas class="bokeh" #bokeh aria-hidden="true"></canvas>
+<canvas class="fall" #fall aria-hidden="true"></canvas>
+
+<main class="home">
+  <div class="glow" aria-hidden="true"></div>
+
+  <section class="copy">
+    <p class="eyebrow">Scan any cube. Get the solution. Race the clock.</p>
+    <h1 class="slogan">
+      <span class="line"><span class="line-inner">Your next solve</span></span>
+      <span class="line"><span class="line-inner">is your <span class="neon" data-text="fastest">fastest</span></span></span>
+    </h1>
+    <div class="actions">
+      <a class="btn btn-primary" routerLink="/solution">Scan your cube</a>
+      <a class="btn btn-ghost" routerLink="/timer">Start timing</a>
+    </div>
+  </section>
+
+  <section class="stage" #stage aria-label="A 3D cube. Drag to change the point of view.">
+    <canvas #canvas></canvas>
+  </section>
+</main>
+
+<app-levels />
+<app-how-it-works />

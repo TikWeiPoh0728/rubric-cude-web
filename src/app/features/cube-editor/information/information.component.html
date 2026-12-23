@@ -8,22 +8,25 @@
       <app-palette />
 
       <div class="row">
-        <app-ui-element class="reset" label="Reset" variant="outline" color="red" (click)="state.reset()" />
+        <app-ui-element class="reset" label="Reset" variant="outline" color="neutral" (click)="state.reset()" />
         <span class="count">{{ filled() }} / 54 filled</span>
       </div>
 
       <h2>Problems</h2>
       @if (state.errors().length === 0) {
-        <p class="ok">No problems found.</p>
+        <p class="ok">
+          <svg class="mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+          <span>No problems found.</span>
+        </p>
       } @else {
         <ul class="errors">
           @for (e of state.errors(); track $index) {
-            <li>{{ describe(e) }}</li>
+            <li><svg class="mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 7v6M12 17h.01" /><circle cx="12" cy="12" r="9" /></svg><span>{{ describe(e) }}</span></li>
           }
         </ul>
       }
     } @else {
-      <h2 class="solution-title">Solution</h2>
+      <h2 class="solution-title">Method</h2>
       <div class="methods" role="radiogroup" aria-label="Solving method">
         @for (m of methods; track m.id) {
           <app-ui-element
@@ -31,7 +34,7 @@
             [label]="m.label"
             [ariaRole]="'radio'"
             variant="outline"
-            [color]="session.method() === m.id ? 'indigo' : 'slate'"
+            [color]="session.method() === m.id ? 'plum' : 'neutral'"
             [selected]="session.method() === m.id"
             [disabled]="session.hasStarted()"
             (click)="session.selectMethod(m.id)"
@@ -70,7 +73,7 @@
                         size="sm"
                         [label]="move"
                         [variant]="section.first + $index === playback.step() - 1 ? 'solid' : 'soft'"
-                        [color]="section.first + $index < playback.step() ? section.color : 'slate'"
+                        [color]="section.first + $index < playback.step() ? section.color : 'neutral'"
                         [class.done]="section.first + $index < playback.step()"
                         [class.current]="section.first + $index === playback.step() - 1"
                         [attr.aria-current]="section.first + $index === playback.step() - 1 ? 'step' : null"
@@ -91,13 +94,13 @@
     <div class="footer">
       @if (session.isSolved()) {
         <div class="pager">
-          <app-ui-element label="Back" icon="back" size="lg" [block]="true" [disabled]="!playback.canBack()" (click)="playback.back()" />
+          <app-ui-element label="Back" icon="back" size="lg" color="neutral" variant="outline" [block]="true" [disabled]="!playback.canBack()" (click)="playback.back()" />
           <app-ui-element label="Next" icon="next" [iconPosition]="'end'" size="lg" [block]="true" [disabled]="!playback.canNext()" (click)="playback.next()" />
         </div>
         <!-- Done with the solution: back to editing. -->
-        <app-ui-element label="Finish" icon="check" color="green" size="lg" [block]="true" (click)="session.finish()" />
+        <app-ui-element label="Finish" icon="check" variant="outline" size="lg" [block]="true" (click)="session.finish()" />
       } @else if (!session.hasStarted()) {
-        <app-ui-element label="Start" color="green" size="lg" [block]="true" [disabled]="!session.canStart()" (click)="session.start()" />
+        <app-ui-element label="Start" size="lg" [block]="true" [disabled]="!session.canStart()" (click)="session.start()" />
       }
     </div>
   }

@@ -1,0 +1,21 @@
+:host {
+  position: relative;
+  display: block;
+  flex: none;
+}
+
+// The list hangs under the button, on the header's own purple.
+.list {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  display: grid;
+  gap: 0.3rem;
+  min-width: 12.5rem;
+  margin: 0;
+  padding: 0.4rem;
+  list-style: none;
+  background: color-mix(in srgb, var(--c-main-1) 65%, var(--c-main-2));
+  border: 1px solid var(--c-line-strong);
+  border-radius: 0.75rem;
+}

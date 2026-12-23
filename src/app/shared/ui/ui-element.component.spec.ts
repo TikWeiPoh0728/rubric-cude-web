@@ -81,27 +81,28 @@ describe('UiElementComponent', () => {
   describe('color', () => {
     const vars = () => ({
       main: host.style.getPropertyValue('--ui-main'),
+      onMain: host.style.getPropertyValue('--ui-on-main'),
       dark: host.style.getPropertyValue('--ui-dark'),
       soft: host.style.getPropertyValue('--ui-soft'),
       softText: host.style.getPropertyValue('--ui-soft-text'),
       border: host.style.getPropertyValue('--ui-border'),
     });
 
-    it('is navy by default, drawn from the shared palette', () => {
-      expect(vars()).toEqual(UI_COLORS.navy);
+    it('is accent by default, drawn from the shared palette', () => {
+      expect(vars()).toEqual(UI_COLORS.accent);
     });
 
-    it('changes with the color input, all five parts together', async () => {
-      await set({ color: 'green' });
-      expect(vars()).toEqual(UI_COLORS.green);
-      await set({ color: 'red' });
-      expect(vars()).toEqual(UI_COLORS.red);
+    it('changes with the color input, all six parts together', async () => {
+      await set({ color: 'plum' });
+      expect(vars()).toEqual(UI_COLORS.plum);
+      await set({ color: 'neutral' });
+      expect(vars()).toEqual(UI_COLORS.neutral);
     });
 
-    it('every color has all five parts', () => {
+    it('every color has all six parts, and takes them from the theme tokens', () => {
       for (const color of Object.keys(UI_COLORS) as (keyof typeof UI_COLORS)[]) {
-        expect(Object.keys(colorVars(color)).sort(), color).toEqual(['--ui-border', '--ui-dark', '--ui-main', '--ui-soft', '--ui-soft-text']);
-        for (const part of Object.values(UI_COLORS[color])) expect(part).toMatch(/^#[0-9a-f]{6}$/);
+        expect(Object.keys(colorVars(color)).sort(), color).toEqual(['--ui-border', '--ui-dark', '--ui-main', '--ui-on-main', '--ui-soft', '--ui-soft-text']);
+        for (const part of Object.values(UI_COLORS[color])) expect(part).toMatch(/var\(--c-/);
       }
     });
   });

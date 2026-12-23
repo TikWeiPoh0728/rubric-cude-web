@@ -1,5 +1,40 @@
 @use 'app/shared/ui/tokens' as t;
 
+// Theme tokens: see docs/themes.md. Change that file first, then these values.
+:root {
+  --c-main-1: #030637;
+  --c-main-2: #3c0753;
+  --c-main-3: #720455;
+  --c-main-4: #910a67;
+
+  --c-ink: #f3ecf7;
+  --c-muted: #b9a9c9;
+  --c-accent: #f08ac8;
+
+  --c-line: rgb(243 236 247 / 0.1);
+  --c-line-strong: rgb(243 236 247 / 0.22);
+  --c-veil: rgb(3 6 55 / 0.6);
+
+  // Neon cube colors: content colors for the cube only, never used for UI chrome.
+  --cube-white: #f3ecf7;
+  --cube-yellow: #ffe14d;
+  --cube-red: #ff3b5c;
+  --cube-orange: #ff8a1f;
+  --cube-blue: #3d7bff;
+  --cube-green: #2bff9a;
+
+  --header-h: 4rem;
+
+  --font-display: 'Khand', 'Array', sans-serif;
+  --font-body: 'Array', 'Noto Sans SC', system-ui, sans-serif;
+
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-precise: cubic-bezier(0.2, 0, 0, 1);
+
+  font-synthesis: none;
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; }
 body {

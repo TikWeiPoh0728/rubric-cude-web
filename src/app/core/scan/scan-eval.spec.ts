@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Face } from '../cube/cube-validator';
 import { classify } from './classify';
-import { centerRefsFromItems, EvalItem, evaluate } from './scan-eval';
+import { rotateFace } from './auto-orient';
+import { bestRotation, centerRefsFromItems, EvalItem, evaluate } from './scan-eval';
 import { expectedFaces, labelsForScramble } from './scramble-labels';
 import type { Lab, Nine } from './scan-types';
 
@@ -32,6 +33,28 @@ describe('evaluate', () => {
     expect(r.confusion.F.F).toBe(7);
     expect(r.confusion.U.U).toBe(9);
     expect(r.failures.map(f => f.name)).toEqual(['b', 'c']);
+  });
+
+  it('scores a rotated photo in its best rotation', () => {
+    const label: Face[] = ['U', 'R', 'F', 'D', 'U', 'L', 'B', 'R', 'F'];
+    const photo = rotateFace(label, 1); // taken turned 90° clockwise
+    photo[0] = photo[0] === 'B' ? 'F' : 'B'; // and one sticker misread
+    const r = evaluate([
+      { name: 'turned', label: { face: 'U', stickers: label }, samples: [], predicted: photo },
+      { name: 'straight', label: { face: 'U', stickers: label }, samples: [], predicted: [...label] },
+    ]);
+    expect(r.stickersCorrect).toBe(17);
+    expect(r.rotations).toEqual([1, 1, 0, 0]);
+    expect(r.exactOrientationRate).toBe(0.5);
+    expect(r.scored).toEqual([
+      { name: 'turned', rotation: 1, correct: 8 },
+      { name: 'straight', rotation: 0, correct: 9 },
+    ]);
+    expect(r.failures).toEqual([{ name: 'turned', reason: '1 sticker(s) wrong (photo turned 90°)' }]);
+  });
+
+  it('prefers rotation 0 when several rotations fit equally', () => {
+    expect(bestRotation(nine('U'), nine('U')).rotation).toBe(0);
   });
 
   it('reports no accuracy when nothing was classified', () => {
@@ -87,9 +110,18 @@ describe('scramble labels', () => {
 });
 
 describe('classify', () => {
-  it('is a stub until implemented', () => {
-    const samples = new Array(9).fill(lab(50)) as Nine<Lab>;
-    const refs = { U: lab(1), R: lab(2), F: lab(3), D: lab(4), L: lab(5), B: lab(6) };
-    expect(() => classify(samples, refs)).toThrow('not implemented');
+  const refs = { U: lab(10), R: lab(20), F: lab(30), D: lab(40), L: lab(50), B: lab(60) };
+  const read = (lightness: number[]) => classify(lightness.map(lab) as Nine<Lab>, refs);
+
+  it('names each sticker after the nearest center, in the order given', () => {
+    const faces = read([11, 19, 31, 42, 50, 60, 9, 26, 38]).map(sticker => sticker.face);
+    expect(faces).toEqual(['U', 'R', 'F', 'D', 'L', 'B', 'U', 'F', 'D']);
+  });
+
+  it('is certain of an exact match and unsure halfway between two centers', () => {
+    const [exact, near, halfway] = read([10, 12, 15, 10, 10, 10, 10, 10, 10]);
+    expect(exact.confidence).toBe(1);
+    expect(near.confidence).toBeCloseTo(1 - 2 / 8);
+    expect(halfway.confidence).toBe(0);
   });
 });

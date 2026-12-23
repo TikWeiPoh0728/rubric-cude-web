@@ -6,7 +6,8 @@
  * Unfilled stickers are null.
  * Because the centers are fixed, a color is represented directly by the face it
  * belongs to ('U' | 'R' | ...).
- * The UI layer only needs a mapping like { white: 'U', red: 'R', green: 'F', ... }.
+ * Colors are a UI concern: the one face → color mapping is FACE_COLORS / FACE_NAMES
+ * in shared/colors.ts.
  */
 
 export type Face = 'U' | 'R' | 'F' | 'D' | 'L' | 'B';

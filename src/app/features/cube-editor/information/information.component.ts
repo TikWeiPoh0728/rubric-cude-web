@@ -42,7 +42,7 @@ export class InformationComponent {
   protected readonly sections = computed<Section[]>(() => {
     const ranges = this.playback.stageRanges();
     if (ranges) return ranges.map(r => ({ ...r, color: STAGE_COLOR[r.id] }));
-    return [{ id: 'all', label: null, moves: this.playback.moves(), first: 0, count: this.playback.total(), color: 'indigo' }];
+    return [{ id: 'all', label: null, moves: this.playback.moves(), first: 0, count: this.playback.total(), color: 'accent' }];
   });
 
   /** "skipped" for a stage that was not needed, else "7 moves". */

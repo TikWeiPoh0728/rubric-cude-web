@@ -14,12 +14,4 @@
     ></button>
   }
 </div>
-<p class="hint">
-  @if (state.focusSticker() === null) {
-    Pick a color, then click stickers to paint them.
-  } @else if (state.hovered() !== null) {
-    Greyed colors don't fit the sticker you're pointing at. Other stickers may still take them.
-  } @else {
-    Greyed colors don't fit the selected empty sticker. Other stickers may still take them.
-  }
-</p>
+<p class="hint">Pick a color, then click stickers to paint them.</p>

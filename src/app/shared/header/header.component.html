@@ -1,0 +1,26 @@
+<header class="bar">
+  <a class="brand" routerLink="/" aria-label="VeryCube, home">
+    <img class="logo" src="verycube-logo.svg" alt="" width="40" height="42" />
+    <span class="word">VeryCube</span>
+  </a>
+
+  <nav aria-label="Main">
+    <ul>
+      @for (link of links; track link.path; let i = $index) {
+        <li>
+          <a
+            [routerLink]="link.path"
+            routerLinkActive="is-active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            ariaCurrentWhenActive="page"
+          >
+            <span class="num" aria-hidden="true">0{{ i + 1 }}</span>
+            <span class="label">{{ link.label }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <app-language-switcher />
+</header>

@@ -1,0 +1,35 @@
+<app-ui-element
+  #trigger
+  class="trigger ui-compact"
+  color="neutral"
+  variant="outline"
+  size="sm"
+  icon="chevron"
+  iconPosition="end"
+  [image]="current().flag"
+  [label]="current().name"
+  [attr.lang]="current().code"
+  [ariaLabel]="'Language: ' + current().name"
+  [ariaExpanded]="open()"
+  (click)="toggle()"
+/>
+
+@if (open()) {
+  <ul class="list" aria-label="Choose a language">
+    @for (language of languages; track language.code) {
+      <li>
+        <app-ui-element
+          [block]="true"
+          [color]="language === current() ? 'plum' : 'neutral'"
+          variant="soft"
+          size="sm"
+          [selected]="language === current()"
+          [image]="language.flag"
+          [label]="language.name"
+          [attr.lang]="language.code"
+          (click)="pick(language)"
+        />
+      </li>
+    }
+  </ul>
+}

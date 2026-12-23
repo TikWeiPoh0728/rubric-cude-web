@@ -6,12 +6,12 @@ import { Face, FACES } from '../../core/cube/cube-validator';
 import { classify, StickerClass } from '../../core/scan/classify';
 import { pointInPolygon, signedArea } from '../../core/scan/geometry';
 import { loadImageData } from '../../core/scan/image-input';
-import { centerRefsFromItems, EvalItem, EvalReport, evaluate } from '../../core/scan/scan-eval';
+import { bestRotation, centerRefsFromItems, EvalItem, EvalReport, evaluate } from '../../core/scan/scan-eval';
 import { DEFAULT_PIPELINE, PipelineOptions, PipelineResult } from '../../core/scan/scan-pipeline';
 import type { Lab, Nine, ScanLabel } from '../../core/scan/scan-types';
 import { ScanService } from '../../core/scan/scan.service';
 import { labelsForScramble } from '../../core/scan/scramble-labels';
-import { FACE_COLORS } from '../../shared/colors';
+import { FACE_COLORS, FACE_NAMES } from '../../shared/colors';
 import { drawContours, drawGrid, drawImage, drawWarp, STATUS_COLORS } from './scan-debug-draw';
 
 type Group = keyof PipelineOptions;
@@ -71,6 +71,9 @@ export class ScanDebugComponent implements OnDestroy {
   protected readonly fields = FIELDS;
   protected readonly faces = FACES;
   protected readonly faceColors = FACE_COLORS;
+  /** "yellow on top, green in front": read from the shared scheme so it can never drift. */
+  protected readonly schemeHint =
+    `${FACE_NAMES.U.toLowerCase()} on top, ${FACE_NAMES.F.toLowerCase()} in front`;
   protected readonly statusColors = Object.entries(STATUS_COLORS);
 
   protected readonly cvState = signal<'loading' | 'ready' | string>('loading');
@@ -143,9 +146,18 @@ export class ScanDebugComponent implements OnDestroy {
         note = `classify(): ${(e as Error).message}`;
       }
     }
-    const expected = this.photo()?.label?.stickers;
+    // Compare with the label in whichever rotation the photo was taken.
+    const label = this.photo()?.label?.stickers;
+    let expected: Face[] | undefined = label;
+    let rotation = 0;
+    if (label && classes) {
+      const best = bestRotation(classes.map(c => c.face), label);
+      expected = best.expected;
+      rotation = best.rotation;
+    }
     return {
       note,
+      rotation,
       list: r.cells.map((c, i) => ({
         index: i,
         css: `rgb(${c.rgb.join(',')})`,

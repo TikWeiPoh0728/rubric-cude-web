@@ -13,6 +13,8 @@ import { checkQuad, dedupeQuads, DEFAULT_QUAD_FILTER, QuadFilterOptions } from '
 import { CellSample, DEFAULT_SAMPLING, sampleCells, SamplingOptions } from './sampling';
 import type { Lab, Point, Quad } from './scan-types';
 
+
+// Preprocess Section
 export interface PreprocessOptions {
   /** Width the input is scaled down to (never up). */
   maxWidth: number;

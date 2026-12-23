@@ -1,9 +1,32 @@
 /**
  * Scoring the pipeline on the labeled test set: grid detection rate, per-sticker
  * accuracy and a confusion matrix. Pure TS; the debug page feeds it results.
+ *
+ * Photos may show their face in any rotation (end users will not hold the cube in
+ * kociemba orientation; autoOrient sorts that out later). So each photo is scored
+ * against the best of the 4 rotations of its label, and the report says separately
+ * how many photos were taken in exactly the label's orientation.
  */
 import { Face, FACES } from '../cube/cube-validator';
+import { Quarter, QUARTERS, rotateFace } from './auto-orient';
 import type { Lab, ScanLabel } from './scan-types';
+
+/**
+ * The rotation of `expected` that agrees with `predicted` on the most stickers.
+ * Ties go to the smallest rotation, so an exact match is reported as 0.
+ */
+export function bestRotation(
+  predicted: readonly Face[],
+  expected: readonly Face[],
+): { rotation: Quarter; expected: Face[]; correct: number } {
+  let best = { rotation: 0 as Quarter, expected: [...expected], correct: -1 };
+  for (const q of QUARTERS) {
+    const turned = rotateFace(expected, q);
+    const correct = turned.filter((f, i) => f === predicted[i]).length;
+    if (correct > best.correct) best = { rotation: q, expected: turned, correct };
+  }
+  return best;
+}
 
 export interface EvalItem {
   name: string;
@@ -30,8 +53,17 @@ export interface EvalReport {
   accuracyWhenFound: number | null;
   /** Correct / (photos × 9): undetected photos count as all wrong. */
   accuracyOverall: number | null;
-  /** confusion[expected][predicted] */
+  /** confusion[expected][predicted], each photo compared in its best rotation. */
   confusion: ConfusionMatrix;
+  /**
+   * Photos per best rotation: rotations[k] photos matched their label best after
+   * turning the label k quarter turns clockwise (i.e. the photo was taken turned that way).
+   */
+  rotations: [number, number, number, number];
+  /** Share of classified photos whose best rotation is 0 (taken in kociemba orientation). */
+  exactOrientationRate: number | null;
+  /** Per classified photo: best rotation and stickers correct in it. */
+  scored: { name: string; rotation: Quarter; correct: number }[];
   failures: { name: string; reason: string }[];
 }
 
@@ -51,6 +83,8 @@ export function evaluate(items: readonly EvalItem[]): EvalReport {
   let classified = 0;
   let correct = 0;
   let anyClassified = false;
+  const rotations: [number, number, number, number] = [0, 0, 0, 0];
+  const scored: EvalReport['scored'] = [];
 
   for (const item of items) {
     if (item.samples) gridsFound++;
@@ -59,15 +93,19 @@ export function evaluate(items: readonly EvalItem[]): EvalReport {
       continue;
     }
     anyClassified = true;
-    let wrong = 0;
+    const best = bestRotation(item.predicted, item.label.stickers);
+    rotations[best.rotation]++;
+    scored.push({ name: item.name, rotation: best.rotation, correct: best.correct });
     item.predicted.forEach((p, i) => {
-      const expected = item.label.stickers[i];
-      confusion[expected][p]++;
+      confusion[best.expected[i]][p]++;
       classified++;
-      if (p === expected) correct++;
-      else wrong++;
     });
-    if (wrong > 0) failures.push({ name: item.name, reason: `${wrong} sticker(s) wrong` });
+    correct += best.correct;
+    const wrong = 9 - best.correct;
+    if (wrong > 0) {
+      const turn = best.rotation ? ` (photo turned ${best.rotation * 90}°)` : '';
+      failures.push({ name: item.name, reason: `${wrong} sticker(s) wrong${turn}` });
+    }
   }
 
   const photos = items.length;
@@ -80,6 +118,9 @@ export function evaluate(items: readonly EvalItem[]): EvalReport {
     accuracyWhenFound: anyClassified ? correct / classified : null,
     accuracyOverall: anyClassified ? correct / (photos * 9) : null,
     confusion,
+    rotations,
+    exactOrientationRate: scored.length ? rotations[0] / scored.length : null,
+    scored,
     failures,
   };
 }

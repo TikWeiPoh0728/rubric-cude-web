@@ -1,0 +1,58 @@
+// The same modal as the solve dialog. The viewfinder is plain: thin ink corners and no
+// color over the picture, because recognition depends on true colors (docs/themes.md §5).
+.backdrop {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center;
+  background: var(--c-veil); padding: 1rem; overflow-y: auto;
+}
+.dialog {
+  width: min(26rem, 100%); padding: 1.5rem; text-align: center;
+  border: 1px solid var(--c-line-strong); border-radius: 1rem;
+  background: color-mix(in srgb, var(--c-main-2) 60%, var(--c-main-1));
+  color: var(--c-ink); font-family: var(--font-body);
+  &:focus { outline: none; }
+}
+h2 { margin: 0 0 1rem; font-weight: 400; font-size: 1.4rem; letter-spacing: -0.02em; }
+p { margin: 0; line-height: 1.5; font-size: 0.95rem; }
+
+.sides { display: flex; justify-content: center; gap: 0.6rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.side {
+  display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0;
+  border: 1px solid var(--c-line-strong); border-radius: 0.4rem; cursor: pointer;
+  &.current { outline: 2px solid var(--c-accent); outline-offset: 3px; }
+  &:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 3px; }
+}
+// A dark tick on a light disc reads on all six sticker colors.
+.tick {
+  display: grid; place-items: center; width: 1.2rem; height: 1.2rem; border-radius: 50%;
+  background: var(--c-ink); color: var(--c-main-1); font-size: 0.8rem; line-height: 1;
+}
+
+.instruction { min-height: 3rem; margin-bottom: 0.75rem; }
+
+.view {
+  position: relative; display: grid; place-items: center; overflow: hidden;
+  width: min(100%, 18rem, 45vh); aspect-ratio: 1; margin: 0 auto;
+  background: var(--c-main-1); border-radius: 0.5rem;
+}
+video { width: 100%; height: 100%; object-fit: cover; }
+.nocamera { padding: 1.5rem; color: var(--c-muted); }
+// Four corner brackets.
+.corners {
+  --line: linear-gradient(var(--c-ink), var(--c-ink));
+  position: absolute; inset: 12%; pointer-events: none;
+  background:
+    var(--line) 0 0 / 1.5rem 1px, var(--line) 0 0 / 1px 1.5rem,
+    var(--line) 100% 0 / 1.5rem 1px, var(--line) 100% 0 / 1px 1.5rem,
+    var(--line) 0 100% / 1.5rem 1px, var(--line) 0 100% / 1px 1.5rem,
+    var(--line) 100% 100% / 1.5rem 1px, var(--line) 100% 100% / 1px 1.5rem;
+  background-repeat: no-repeat;
+}
+.seen {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem;
+  width: 80%; aspect-ratio: 1;
+  span { border-radius: 0.35rem; }
+}
+
+.status { min-height: 3rem; margin: 0.6rem 0; color: var(--c-muted); }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
+.cancel { margin-top: 1rem; }

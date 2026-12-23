@@ -1,14 +1,70 @@
-:host { display: block; max-width: 1100px; margin: 0 auto; padding: 16px; color: #0f172a; }
-header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; }
-h1 { margin: 0; font-size: 28px; }
-header p { margin: 0; color: #64748b; }
-/* Both columns stretch to the row height, which the cube panel alone decides. */
-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
-.panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; }
+// The Solution page in the theme (docs/themes.md §17): the page color, two quiet panels, hairlines.
+:host {
+  display: block;
+  min-height: calc(100dvh - var(--header-h));
+  background: var(--c-main-1);
+  color: var(--c-ink);
+  font-family: var(--font-body);
+}
 
-/* Fixed height, so the cube does not jump when the button appears or disappears. */
-.action-slot { display: flex; justify-content: center; align-items: center; min-height: 44px; margin-top: 12px; }
+.page {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(2rem, 6vh, 4rem) clamp(1.5rem, 5vw, 5rem) clamp(3rem, 8vh, 5rem);
+}
+
+.head { margin-bottom: clamp(1.5rem, 4vh, 2.5rem); }
+// The title, with Scan Cube at the far end of the same line. The height holds when the button goes.
+.title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  min-height: 3rem;
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 0 0 1rem;
+  font-size: clamp(0.9rem, 1.2vw, 1.05rem);
+  color: var(--c-muted);
+
+  &::before {
+    content: '';
+    width: 2rem;
+    height: 1px;
+    background: var(--c-line-strong);
+  }
+}
+.title {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(2.2rem, 4.4vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+// Both columns stretch to the row height, which the cube panel alone decides.
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1rem, 2vw, 1.5rem);
+  align-items: stretch;
+}
+
+// The first raised layer: a step above the page, a hairline border, no shadow.
+.panel {
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid var(--c-line);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--c-main-2) 22%, var(--c-main-1));
+}
+
+// Fixed height, so the cube does not jump when the button appears or disappears.
+.action-slot { display: flex; justify-content: center; align-items: center; min-height: 3rem; margin-top: 1rem; }
 // Save and Edit share one width, so the button does not change size when it changes label.
-.action { min-width: 120px; }
+.action { min-width: 9rem; }
 
-@media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); } }
