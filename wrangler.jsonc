@@ -1,14 +1,4 @@
 {
-  // Cloudflare Workers static-asset config for the VeryCube SPA.
-  //
-  // `directory` must point at Angular's real output root: the application
-  // builder nests the browser bundle at dist/<project>/browser, so pointing
-  // at `dist` alone publishes the site under /verycube/browser/ and every
-  // asset 404s against `<base href="/">` in index.html.
-  //
-  // `single-page-application` serves index.html for unmatched paths so the
-  // client-side routes in src/app/app.routes.ts survive a direct hit or a
-  // refresh (/solution, /timer, /tutorial).
   "name": "rubric-cude-web",
   "compatibility_date": "2026-12-26",
   "assets": {

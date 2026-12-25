@@ -234,24 +234,46 @@
 }
 
 @media (max-width: 860px) {
+  // A row each for the eyebrow, the slogan, the cube and the buttons. The
+  // cube belongs between the slogan and the buttons: its canvas swallows
+  // touch gestures (OrbitControls pins touch-action: none on it), so at the
+  // foot of the hero it sat right under the thumb and trapped the upward
+  // swipe meant to scroll the page.
   .home {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto;
     align-content: center;
   }
+  // .copy borrows those rows instead of leaving them, so the cube can drop
+  // into the row between the slogan and the buttons while .copy keeps a box
+  // of its own - the hero scroll-away tween in home.component.ts animates
+  // .copy itself, and display: contents would silently kill it.
   .copy {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: 1 / 5;
+    // Explicit, not auto: auto-placement refuses to overlap the cube below
+    // and would drop .copy into an implicit second column.
+    grid-column: 1;
+    align-self: stretch;
     margin-bottom: 0;
+  }
+  .eyebrow { grid-row: 1; }
+  .slogan { grid-row: 2; }
+  .stage {
+    grid-row: 3;
+    grid-column: 1;
+    height: 62vw;
+    min-height: 16rem;
   }
   // The two buttons: centered, one per row, the same width.
   .actions {
+    grid-row: 4;
     flex-direction: column;
     align-items: center;
   }
   .btn {
     width: min(100%, 18rem);
-  }
-  .stage {
-    height: 62vw;
-    min-height: 16rem;
   }
   .glow {
     right: -20vmin;
