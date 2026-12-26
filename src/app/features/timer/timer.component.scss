@@ -1,0 +1,279 @@
+// The timer page (docs/timer.md §8, §9). A plain page: main-1, no glow, the digits are the
+// only thing that carries color.
+
+:host {
+  display: block;
+  position: relative;
+  height: calc(100dvh - var(--header-h));
+  overflow: hidden; // The page itself never scrolls; the sheet has its own scroll (§8).
+  overscroll-behavior: contain;
+  background: var(--c-main-1);
+  color: var(--c-ink);
+  font-family: var(--font-body);
+}
+
+// Behind everything, and empty until a solve starts (warp-field.ts drives its opacity).
+.warp {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.timer {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+}
+
+.label {
+  margin: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+
+.band {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2rem);
+  padding: clamp(0.9rem, 2.4vw, 1.6rem) clamp(1rem, 5vw, 4rem);
+  // Quick to come back, slow to leave: the fade out is part of the solve starting.
+  transition: opacity 0.3s var(--ease-precise);
+}
+.band--top {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--c-line);
+}
+.band--bottom {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--c-line);
+}
+
+.scramble-text {
+  min-width: 0;
+}
+.scramble {
+  margin: 0.35rem 0 0;
+  font-size: clamp(0.95rem, 2.2vw, 1.3rem);
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.band-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+// The press surface. Every rule here is a guard from docs/timer.md §4.
+.pad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.8rem, 2vh, 1.6rem);
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  touch-action: manipulation; // no double-tap zoom, no 300ms delay
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none; // no iOS magnifier or callout on a long press
+  overscroll-behavior: contain; // no pull-to-refresh from a downward swipe
+
+  &:focus-visible {
+    outline: 1px solid var(--c-accent);
+    outline-offset: -4px;
+  }
+}
+
+.digits {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(3.4rem, 17vw, 11rem);
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  color: var(--c-ink);
+  transition: color 0.12s var(--ease-precise);
+
+  &.is-ready {
+    color: var(--c-accent);
+  }
+}
+
+.pb {
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  color: var(--c-accent);
+}
+
+.hint {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(1rem, 3vw, 2.6rem);
+  margin: 0;
+}
+.stat {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.stat dt {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+.stat dd {
+  margin: 0;
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+
+// While the clock runs nothing else is on screen: the chrome fades out over most of a
+// second and the background takes over (themes.md §6, "the rest of the screen steps back").
+:host(.is-live) {
+  .band {
+    opacity: 0;
+    pointer-events: none;
+    transition-duration: 0.9s;
+  }
+  .hint,
+  .pb {
+    opacity: 0;
+  }
+  .digits {
+    color: var(--c-accent);
+  }
+}
+
+// The solve list: its own scroll container, so it never fights the pad for a gesture.
+.sheet {
+  position: absolute;
+  inset: auto 0 0;
+  max-height: min(60dvh, 28rem);
+  display: flex;
+  flex-direction: column;
+  background: var(--c-main-2);
+  border-top: 1px solid var(--c-line-strong);
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem clamp(1rem, 5vw, 4rem);
+  border-bottom: 1px solid var(--c-line);
+}
+
+.solve-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 0 clamp(1rem, 5vw, 4rem) 1rem;
+  list-style: none;
+}
+.solve {
+  display: grid;
+  grid-template-columns: 2.5rem 5.5rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--c-line);
+  font-variant-numeric: tabular-nums;
+}
+.solve--empty {
+  display: block;
+  color: var(--c-muted);
+}
+.num {
+  font-size: 0.75rem;
+  color: var(--c-muted);
+}
+.time {
+  font-size: 1.05rem;
+}
+.scramble-of {
+  font-size: 0.8rem;
+  color: var(--c-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// Reduced motion: state changes are instant, nothing fades (themes.md §11).
+@media (prefers-reduced-motion: reduce) {
+  .band,
+  .digits,
+  .hint,
+  .pb {
+    transition: none;
+  }
+  // The field never starts under reduced motion; make sure nothing of it can show.
+  .warp {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .band {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.7rem;
+  }
+  .band--top .band-actions {
+    justify-content: flex-start;
+  }
+  .stats {
+    justify-content: space-between;
+    gap: 0.6rem 1rem;
+  }
+  .solve {
+    grid-template-columns: 2rem 4.5rem minmax(0, 1fr);
+  }
+}
+
+// Landscape phones: the pad can fall under ~200px, so the hint goes and the digits shrink (§8).
+@media (max-height: 520px) {
+  .digits {
+    font-size: clamp(2.4rem, 11vh, 4rem);
+  }
+  .hint {
+    display: none;
+  }
+}

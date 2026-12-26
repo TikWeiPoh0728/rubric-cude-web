@@ -1,0 +1,147 @@
+<!-- The solve background: still and empty until the clock runs. -->
+<canvas class="warp" #warp aria-hidden="true"></canvas>
+
+<main class="timer">
+  <section class="band band--top">
+    <div class="scramble-text">
+      <p class="label">Scramble</p>
+      <p class="scramble">{{ scramble() ?? 'Preparing…' }}</p>
+    </div>
+    <div class="band-actions">
+      <app-ui-element
+        label="New"
+        icon="reset"
+        size="sm"
+        variant="outline"
+        color="neutral"
+        tooltip="New scramble (N)"
+        (click)="newScramble()"
+      />
+      <app-ui-element
+        label="Inspection"
+        size="sm"
+        variant="outline"
+        color="neutral"
+        [selected]="inspection()"
+        (click)="toggleInspection()"
+      />
+    </div>
+  </section>
+
+  <button
+    class="pad"
+    type="button"
+    [attr.aria-label]="padLabel()"
+    (pointerdown)="onPadPointerDown($event)"
+  >
+    <span class="digits" [class.is-ready]="phase() === 'ready'" aria-hidden="true">
+      {{ digits() }}
+    </span>
+    @if (isPb()) {
+      <span class="pb" aria-hidden="true">PB</span>
+    }
+    @if (hint(); as text) {
+      <span class="hint" aria-hidden="true">{{ text }}</span>
+    }
+  </button>
+
+  <!-- The live digits are never announced; only the recorded result is (docs/timer.md §10). -->
+  <p class="sr-only" aria-live="polite">{{ announcement() }}</p>
+
+  <section class="band band--bottom">
+    <dl class="stats">
+      <div class="stat">
+        <dt>Best</dt>
+        <dd>{{ formatBest(best()) }}</dd>
+      </div>
+      <div class="stat">
+        <dt>ao5</dt>
+        <dd>{{ formatAverage(ao5()) }}</dd>
+      </div>
+      <div class="stat">
+        <dt>ao12</dt>
+        <dd>{{ formatAverage(ao12()) }}</dd>
+      </div>
+      <div class="stat">
+        <dt>Solves</dt>
+        <dd>{{ count() }}</dd>
+      </div>
+    </dl>
+
+    <div class="band-actions">
+      @if (count() > 0) {
+        <app-ui-element
+          label="+2"
+          size="sm"
+          variant="outline"
+          color="neutral"
+          [selected]="penaltyOf('plus2')"
+          tooltip="Penalty on the last solve (2)"
+          (click)="togglePenalty('plus2')"
+        />
+        <app-ui-element
+          label="DNF"
+          size="sm"
+          variant="outline"
+          color="neutral"
+          [selected]="penaltyOf('dnf')"
+          tooltip="Did not finish (D)"
+          (click)="togglePenalty('dnf')"
+        />
+        <app-ui-element
+          label="Delete"
+          size="sm"
+          variant="outline"
+          color="neutral"
+          (click)="deleteLast()"
+        />
+        <app-ui-element
+          [label]="listOpen() ? 'Hide solves' : 'Solves'"
+          size="sm"
+          variant="outline"
+          color="neutral"
+          [ariaExpanded]="listOpen()"
+          (click)="toggleList()"
+        />
+      }
+    </div>
+  </section>
+
+  @if (listOpen()) {
+    <section class="sheet" aria-label="Solves in this session">
+      <header class="sheet-head">
+        <p class="label">This session</p>
+        <div class="band-actions">
+          <app-ui-element
+            label="Clear session"
+            size="xs"
+            variant="outline"
+            color="neutral"
+            (click)="clearSession()"
+          />
+          <!-- The sheet covers the band it was opened from, so it closes itself. -->
+          <app-ui-element
+            label="Close"
+            icon="close"
+            [iconOnly]="true"
+            size="xs"
+            variant="outline"
+            color="neutral"
+            (click)="toggleList()"
+          />
+        </div>
+      </header>
+      <ol class="solve-list">
+        @for (solve of recent(); track solve.id; let i = $index) {
+          <li class="solve">
+            <span class="num">{{ count() - i }}</span>
+            <span class="time">{{ formatSolve(solve) }}</span>
+            <span class="scramble-of">{{ solve.scramble }}</span>
+          </li>
+        } @empty {
+          <li class="solve solve--empty">No solves yet.</li>
+        }
+      </ol>
+    </section>
+  }
+</main>

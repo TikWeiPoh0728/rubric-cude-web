@@ -35,9 +35,37 @@
   font-synthesis: none;
 }
 
-*, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+}
 body {
   background: #f1f5f9;
   font-family: t.$font-family;
+}
+
+// While a solve is being timed, the screen belongs to the clock: the header steps back with
+// the timer page's own chrome. Set by src/app/features/timer/timer.component.ts.
+app-header {
+  transition: opacity 0.3s var(--ease-precise);
+}
+body.is-timing app-header {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: 0.9s;
+}
+// The header keeps its space once it is invisible, and the page default behind it is light.
+// Match the timer's own surface so the strip does not read as a white bar during a solve.
+body.is-timing {
+  background: var(--c-main-1);
+}
+@media (prefers-reduced-motion: reduce) {
+  app-header {
+    transition: none;
+  }
 }
